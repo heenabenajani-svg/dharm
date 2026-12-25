@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Sangam</string>
+    <string name="brand_tagline">Universal Messaging, Social &amp; Business Sync</string>
+    <string name="search_chats_hint">Search chats, contacts, photos, files…</string>
+    <string name="composer_hint">Type a message…</string>
+    <string name="drop_zone_hint">Drop any file, archive, or folder here</string>
+    <string name="admin_default_pin_hint">Admin PIN</string>
+    <string name="action_send">Send</string>
+    <string name="action_attach">Attach files, media, or folder</string>
+    <string name="action_voice_note">Record voice note</string>
+    <string name="action_voice_call">Start voice call</string>
+    <string name="action_video_call">Start video call</string>
+    <string name="action_chat_info">Open chat info</string>
+    <string name="action_settings">Open settings</string>
+    <string name="action_file_vault">Open universal file vault</string>
+    <string name="action_sprint_board">Open task and bug board</string>
+</resources>

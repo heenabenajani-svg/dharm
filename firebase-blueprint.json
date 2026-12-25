@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private owner-only user profile and account preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Full display name (1-80 chars)." },
+        "handle": { "type": "string", "description": "Unique handle without spaces (1-40 chars)." },
+        "bio": { "type": "string", "description": "Short bio (0-300 chars)." },
+        "photoUrl": { "type": "string", "description": "Optional HTTPS avatar URL." },
+        "email": { "type": "string", "description": "Optional private email address." },
+        "statusText": { "type": "string", "description": "Optional short live status note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "handle", "bio", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Public non-PII discovery card visible to signed-in Dharm users.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "handle": { "type": "string", "description": "Handle." },
+        "bio": { "type": "string", "description": "Public bio." },
+        "photoUrl": { "type": "string", "description": "Optional HTTPS avatar URL." },
+        "statusText": { "type": "string", "description": "Optional short status." },
+        "discoverable": { "type": "boolean", "description": "Whether listed in user discovery." },
+        "online": { "type": "boolean", "description": "Online presence flag." },
+        "followersCount": { "type": "integer", "description": "Follower count (>= 0)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "handle", "bio", "discoverable", "online", "followersCount", "createdAt", "updatedAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request / follow connection between two signed-in users.",
+      "type": "object",
+      "properties": {
+        "fromUserId": { "type": "string" },
+        "toUserId": { "type": "string" },
+        "fromDisplayName": { "type": "string" },
+        "toDisplayName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUserId", "toUserId", "fromDisplayName", "toDisplayName", "participantUids", "status", "createdAt", "updatedAt"]
+    },
+    "SocialPost": {
+      "title": "SocialPost",
+      "description": "Shared social post, reel, story, or status update synced across Android and Web.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorPhotoUrl": { "type": "string" },
+        "kind": { "type": "string", "enum": ["post", "reel", "story", "status"] },
+        "caption": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["text", "image", "video"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "likedByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorHandle", "kind", "caption", "mediaType", "visibility", "likesCount", "commentsCount", "likedByUids", "createdAt", "updatedAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a public social post or reel.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "text": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "text", "visibility", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 DM or group conversation shared across Android and Web.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "kind": { "type": "string", "enum": ["dm", "group"] },
+        "participantUids": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "lastSenderName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "kind", "participantUids", "createdBy", "lastMessage", "lastSenderName", "createdAt", "updatedAt"]
+    },
+    "ConversationMessage": {
+      "title": "ConversationMessage",
+      "description": "Message inside a DM or group conversation with denormalized participantUids.",
+      "type": "object",
+      "properties": {
+        "convId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "text": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["text", "image", "video", "audio", "call"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["convId", "senderId", "senderName", "participantUids", "text", "mediaType", "createdAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Private notification entry scoped to the recipient user.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string" },
+        "fromUserId": { "type": "string" },
+        "fromName": { "type": "string" },
+        "kind": { "type": "string", "enum": ["like", "comment", "friend_request", "friend_accepted", "message", "call"] },
+        "summary": { "type": "string" },
+        "seen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUserId", "fromUserId", "fromName", "kind", "summary", "seen", "createdAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "Serverless real-time WebRTC signaling session between two signed-in Android or Web users.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string" },
+        "convId": { "type": "string" },
+        "callerUid": { "type": "string" },
+        "callerName": { "type": "string" },
+        "callerHandle": { "type": "string" },
+        "calleeUid": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "videoCall": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["ringing", "answered", "ended", "declined"] },
+        "offerSdp": { "type": "string" },
+        "answerSdp": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "convId", "callerUid", "callerName", "calleeUid", "calleeName", "participantUids", "videoCall", "status", "offerSdp", "createdAt", "updatedAt"]
+    },
+    "CallIceCandidate": {
+      "title": "CallIceCandidate",
+      "description": "Trickle ICE candidate exchanged during a live WebRTC peer connection.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string" },
+        "fromUid": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "candidate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "fromUid", "participantUids", "sdpMid", "sdpMLineIndex", "candidate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only profile document."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Private notifications addressed to userId."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Public discoverable profile cards with zero PII."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend request / follow relationships between two users."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/SocialPost" },
+      "description": "Public social posts, reels, stories, and status notes."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments attached to a public post."
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1:1 DM and group chat metadata."
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "Messages inside a private DM or group chat."
+    },
+    "/callSessions/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "Live peer-to-peer WebRTC call signaling sessions between devices."
+    },
+    "/callSessions/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/CallIceCandidate" },
+      "description": "Trickle ICE candidates scoped to call participants."
+    }
+  }
+}

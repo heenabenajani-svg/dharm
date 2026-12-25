@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sangam — Privacy Policy</title>
+  <style>
+    body { background: #000; color: #f5f7fa; font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 760px; margin: 0 auto; padding: 32px 20px; }
+    h1, h2 { color: #00f5a0; }
+    a { color: #38bdf8; }
+    .meta { color: #8b98a8; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Privacy Policy for Sangam</h1>
+  <p class="meta">Effective Date: December 22, 2026 · App Package: <code>com.aistudio.pulsedev.vnqrxt</code></p>
+
+  <h2>1. Information We Collect</h2>
+  <ul>
+    <li><strong>Google Account Sign-In:</strong> Name, email address (stored privately, never publicly visible), profile photo URL, and Firebase User ID when you choose to sign in to Sangam Cloud.</li>
+    <li><strong>User Content:</strong> Posts, reels, stories, status notes, comments, friend requests, and messages that you explicitly submit.</li>
+    <li><strong>Device Features (On-Device):</strong> Camera frames for live QR/UPI/OCR scanning are processed locally via offline Google ML Kit and discarded immediately after analysis. Microphone access is used only during voice notes or WebRTC calls you start.</li>
+  </ul>
+
+  <h2>2. How We Use Information</h2>
+  <p>Data is used solely to synchronize your profile, social feed, friend connections, private messages, and notifications between the Sangam Android app and the Sangam Web app, and to deliver AI-assisted features you trigger through Firebase AI Logic with App Check.</p>
+
+  <h2>3. Data Sharing &amp; Storage</h2>
+  <p>We do not sell personal data. Cloud data is stored securely in Google Cloud Firestore with strict user-level security rules separating private PII (<code>/users/{uid}</code>) from public discovery profiles (<code>/directory/{uid}</code>). You can export a full JSON backup or clear local workspace data anytime inside Settings.</p>
+
+  <h2>4. Permissions Rationale</h2>
+  <ul>
+    <li><strong>Camera:</strong> Optional; used only for the live Smart Lens Scanner and photo/video capture.</li>
+    <li><strong>Microphone:</strong> Used only when recording voice notes or placing voice/video calls.</li>
+    <li><strong>Phone Dialer (Intent only):</strong> Uses Android's standard dialer intent — Sangam does not request background <code>CALL_PHONE</code> permission.</li>
+    <li><strong>Media Picker:</strong> Uses Android's zero-permission Photo Picker; Sangam does not request broad gallery or storage permissions.</li>
+  </ul>
+
+  <h2>5. Account Deletion &amp; Contact</h2>
+  <p>You may sign out, revoke Google access from your Google Account security settings, or request deletion of your Firestore records by contacting the app publisher.</p>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sangam — Redirecting…</title>
+  <script>
+    (function () {
+      var target = window.location.pathname.replace(/^\/+/, "");
+      var allowed = ["chats", "reels", "studio", "updates", "crm", "hub"];
+      var route = allowed.indexOf(target.toLowerCase()) >= 0 ? target.toLowerCase() : "chats";
+      window.location.replace("/#" + route);
+    })();
+  </script>
+</head>
+<body style="background:#FBF9F4;color:#13293D;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0">
+  <p>Opening Sangam… <a href="/" style="color:#1F6E78">Continue</a></p>
+</body>
+</html>

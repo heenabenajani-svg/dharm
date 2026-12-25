@@ -1,0 +1,17 @@
+{
+  "name": "Sangam — Connected Social & Business Workspace",
+  "short_name": "Sangam",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF9F4",
+  "theme_color": "#1F6E78",
+  "description": "Calm, secure social feed, reels, stories, live chat, WebRTC calls, 5-sector professional directory, GST/UPI tools, and India +91 calling synced with Sangam Android.",
+  "icons": [
+    {
+      "src": "./assets/dharm-icon.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

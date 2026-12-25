@@ -1,0 +1,6 @@
+{
+  "name": "Sangam",
+  "description": "Sangam — Calming, secure messaging, social, directory, and business workspace with Sangam AI, voice/video calls, reels, universal file vault, and live cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

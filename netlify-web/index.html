@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="serene-ivory" data-texture="solid-minimal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Sangam — ChatLine · Snapgram · Skygram</title>
+  <link rel="icon" type="image/jpeg" href="./assets/dharm-icon.jpg" />
+  <link rel="apple-touch-icon" href="./assets/dharm-icon.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="fireblaze-layer" class="fireblaze-layer hidden" aria-hidden="true"></div>
+  <div id="burst-layer" class="burst-layer" aria-hidden="true"></div>
+
+  <!-- App Lock PIN & 2-Step Verification Overlay -->
+  <div id="pin-overlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-label="App Lock">
+    <div class="card pin-card">
+      <div class="security-shield-badge shield-pulse">🔐</div>
+      <h2 id="pin-overlay-title">Sangam App Lock</h2>
+      <p id="pin-overlay-sub" class="post-handle">Enter your 4–6 digit PIN to unlock</p>
+      <div id="pin-step1-box" class="stack" style="width:100%">
+        <input id="pin-unlock-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+        <button type="button" id="pin-unlock-btn" class="primary-btn full">Unlock</button>
+      </div>
+      <div id="pin-step2-box" class="step2-box hidden">
+        <strong style="color:var(--secondary);font-size:0.86rem">Step 2: Two-Step Verification</strong>
+        <span class="post-handle">Enter your 6-digit Two-Step PIN</span>
+        <input id="pin-step2-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off" />
+        <button type="button" id="pin-step2-btn" class="primary-btn full">Verify &amp; Unlock</button>
+      </div>
+      <div id="pin-lockout-banner" class="lockout-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- Private Vault PIN Modal -->
+  <div id="vault-pin-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Unlock Private Vault">
+    <div class="card pin-card">
+      <div class="security-shield-badge vault-pulse" style="border-color:var(--vault-border);background:var(--vault-bg)">🛡️</div>
+      <h2>Private Vault Locked</h2>
+      <p class="post-handle">Enter your App Lock PIN to open separated Private Chats &amp; Saved Notes.</p>
+      <input id="vault-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+      <div id="vault-pin-error" class="lockout-banner hidden"></div>
+      <div class="row-wrap" style="width:100%">
+        <button id="vault-pin-cancel" type="button" class="ghost-btn sm" style="flex:1">Cancel</button>
+        <button id="vault-pin-unlock" type="button" class="primary-btn sm" style="flex:1">Unlock Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safety Number Verifier Modal (60-digit E2E) -->
+  <div id="safety-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Verify Security Code">
+    <div class="card modal-card stack">
+      <div class="row-between">
+        <div>
+          <span class="chip-brand">E2E Security Code</span>
+          <h2 id="safety-peer-title">Verify Encryption</h2>
+        </div>
+        <button id="safety-close-btn" type="button" class="ghost-btn sm">Close</button>
+      </div>
+      <canvas id="safety-canvas" class="safety-canvas" width="196" height="196"></canvas>
+      <div id="safety-digits" class="safety-digits"></div>
+      <p class="post-handle" style="text-align:center">Compare this 60-digit safety number and pattern with your contact to confirm end-to-end integrity.</p>
+      <div class="row-wrap" style="justify-content:center">
+        <button id="safety-copy-btn" type="button" class="ghost-btn sm">Copy Code</button>
+        <button id="safety-verify-btn" type="button" class="primary-btn sm">Mark Verified</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Bill Expense Modal -->
+  <div id="split-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Split Expense">
+    <form id="split-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>Split Bill / Expense</h2>
+        <button id="split-close-btn" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <label>Description <input id="split-desc-in" type="text" maxlength="80" required placeholder="e.g. Team Lunch or Delivery Fee" /></label>
+      <div class="slider-grid">
+        <label>Total Amount (₹) <input id="split-amount-in" type="number" min="1" step="0.01" required placeholder="1200" /></label>
+        <label>Split Between (People) <input id="split-count-in" type="number" min="2" max="50" value="2" required /></label>
+      </div>
+      <div id="split-preview" class="gst-box">₹600.00 per person</div>
+      <button type="submit" class="primary-btn full">Send Split Card</button>
+    </form>
+  </div>
+
+  <!-- Story Viewer Modal -->
+  <div id="story-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Story Viewer">
+    <div class="card modal-card">
+      <div class="row-between">
+        <div>
+          <strong id="story-modal-author">Story</strong>
+          <div id="story-modal-handle" class="post-handle"></div>
+        </div>
+        <button id="story-modal-close" type="button" class="ghost-btn sm">Close</button>
+      </div>
+      <img id="story-modal-img" class="post-media hidden" alt="Story media" />
+      <p id="story-modal-caption"></p>
+      <button id="story-modal-chat-btn" type="button" class="primary-btn sm">💬 Reply in Chat</button>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div id="group-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Create Group">
+    <form id="group-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>New Group Chat</h2>
+        <button id="group-modal-close" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <label>Group Name <input id="group-name-input" type="text" maxlength="80" placeholder="e.g. Surat Product Team" required /></label>
+      <div class="post-handle">Select members to add:</div>
+      <div id="group-members-list" class="stack member-picker"></div>
+      <button type="submit" class="primary-btn full">Create Group</button>
+    </form>
+  </div>
+
+  <!-- Live Audio/Video Call Modal -->
+  <div id="call-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Live Call">
+    <div class="card modal-card stack">
+      <div class="row-between">
+        <div>
+          <span class="chip-brand">CL · Live Call</span>
+          <h2 id="call-peer-name">Sangam Call</h2>
+          <div id="call-timer" class="post-handle">00:00 · Connecting…</div>
+        </div>
+      </div>
+      <video id="call-remote-video" class="post-media call-video hidden" style="transform:none" autoplay playsinline></video>
+      <video id="call-local-video" class="post-media call-video" autoplay playsinline muted></video>
+      <div id="call-ice-status" class="post-handle" style="text-align:center;color:var(--primary)">WebRTC Engine: Connecting…</div>
+      <div id="incoming-call-banner" class="row-wrap call-controls hidden">
+        <button id="call-accept-btn" type="button" class="primary-btn sm">📞 Accept Call</button>
+        <button id="call-decline-btn" type="button" class="danger-btn sm">✕ Decline</button>
+      </div>
+      <div class="row-wrap call-controls">
+        <button id="call-mute-btn" type="button" class="ghost-btn sm">Mute Mic</button>
+        <button id="call-cam-btn" type="button" class="ghost-btn sm">Camera Off</button>
+        <button id="call-ai-copilot-btn" type="button" class="ghost-btn sm">🤖 AI Co-Pilot</button>
+        <button id="call-sim-btn" type="button" class="primary-btn sm">📞 SIM Call</button>
+        <button id="call-end-btn" type="button" class="danger-btn sm">End Call</button>
+      </div>
+      <div id="call-ai-copilot-box" class="gst-box hidden" style="text-align:left">
+        <div class="row-between" style="margin-bottom:6px">
+          <strong style="color:var(--secondary)">Live Call AI Co-Pilot</strong>
+          <button id="call-ai-mic-btn" type="button" class="ghost-btn sm">🎙️ Voice Ask</button>
+        </div>
+        <div class="composer-row">
+          <input id="call-ai-in" type="text" placeholder="Ask anything during call (e.g. 18% GST on 15000, follow-up)…" />
+          <button id="call-ai-ask-btn" type="button" class="primary-btn sm">Ask</button>
+        </div>
+        <div id="call-ai-out" class="post-handle" style="margin-top:8px;white-space:pre-wrap">Tap Voice Ask or type any question—no commands needed.</div>
+        <div class="row-wrap" style="margin-top:8px">
+          <button id="call-ai-copy-btn" type="button" class="ghost-btn sm">📋 Copy</button>
+          <button id="call-ai-send-btn" type="button" class="ghost-btn sm">⚡ Send to Chat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Voice Call with Sangam AI Modal -->
+  <div id="live-ai-call-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Live Voice Call with Sangam AI">
+    <div class="card modal-card stack">
+      <div class="row-between">
+        <div>
+          <span class="chip-brand">🎙️ Live AI Voice Call</span>
+          <h2>Sangam Super AI</h2>
+          <div id="live-ai-status" class="post-handle">Ready — speak naturally in English, Hindi, or Gujarati (no commands)</div>
+        </div>
+        <button id="live-ai-close-btn" type="button" class="danger-btn sm">End AI Call</button>
+      </div>
+      <div class="row-wrap">
+        <select id="live-ai-lang-sel" style="max-width:140px" aria-label="Voice language">
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+          <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+        </select>
+        <button id="live-ai-autoloop-btn" type="button" class="ghost-btn sm">Auto-Listen: ON</button>
+        <button id="live-ai-mute-tts-btn" type="button" class="ghost-btn sm">Voice Reply: ON</button>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0">
+        <button id="live-ai-mic-orb" type="button" class="primary-btn" style="width:76px;height:76px;border-radius:50%;font-size:1.5rem">🎙️</button>
+        <div id="live-ai-partial" class="post-handle">Tap Mic Orb and speak naturally for any work</div>
+      </div>
+      <div id="live-ai-transcript" class="gst-box" style="max-height:190px;overflow-y:auto;text-align:left;white-space:pre-wrap">Sangam AI: Namaste! Speak or type anything below — I can draft bills, messages, lesson plans, mandi notes, reels, or tasks without any commands.</div>
+      <div class="row-wrap">
+        <button id="live-ai-speak-btn" type="button" class="ghost-btn sm">🔊 Speak Last</button>
+        <button id="live-ai-copy-btn" type="button" class="ghost-btn sm">📋 Copy Last</button>
+        <button id="live-ai-send-chat-btn" type="button" class="primary-btn sm">⚡ Send to Chat</button>
+      </div>
+      <div class="composer-row">
+        <input id="live-ai-text-in" type="text" placeholder="Or type any request naturally…" />
+        <button id="live-ai-text-send" type="button" class="primary-btn sm">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add CRM Customer Modal -->
+  <div id="customer-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Add CRM Customer">
+    <form id="customer-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>Add Customer</h2>
+        <button id="customer-modal-close" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <label>Business / Name <input id="cust-name-in" type="text" required placeholder="e.g. Navkar Exports" /></label>
+      <label>City <input id="cust-city-in" type="text" placeholder="Ahmedabad, GJ" /></label>
+      <label>India Mobile (+91) <input id="cust-phone-in" type="tel" placeholder="+91 98250 12345" /></label>
+      <label>Handle <input id="cust-handle-in" type="text" placeholder="@navkar" /></label>
+      <label>Deal Value (₹) <input id="cust-val-in" type="number" min="0" value="120000" /></label>
+      <div class="photo-pick-row">
+        <img id="cust-photo-preview" class="mini-avatar hidden" alt="Customer photo preview" />
+        <label class="file-btn sm">📷 Add Customer Photo<input id="cust-photo-in" type="file" accept="image/*" hidden /></label>
+      </div>
+      <button type="submit" class="primary-btn full">Save to CRM</button>
+    </form>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photo-lightbox-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Photo Preview">
+    <div class="card modal-card stack lightbox-card">
+      <div class="row-between">
+        <strong id="lightbox-title">Photo Preview</strong>
+        <button id="lightbox-close" type="button" class="ghost-btn sm">Close</button>
+      </div>
+      <img id="lightbox-img" class="lightbox-img" alt="Full photo preview" />
+      <p id="lightbox-caption" class="post-handle"></p>
+      <div class="row-wrap">
+        <a id="lightbox-download" class="ghost-btn sm" download="dharm-photo.jpg" href="#">⬇ Save</a>
+        <button id="lightbox-forward-btn" type="button" class="ghost-btn sm">↪ Forward to Chat</button>
+        <button id="lightbox-chat-author-btn" type="button" class="primary-btn sm hidden">💬 Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Anyone Modal (Easy Direct Add + Chat) -->
+  <div id="add-person-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Add Anyone">
+    <form id="add-person-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>Add Anyone</h2>
+        <button id="add-person-close" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <p class="post-handle">Add any teacher, customer, shop owner, distributor, or friend — tap once to open a chat.</p>
+      <div class="photo-pick-row">
+        <img id="add-person-photo-prev" class="mini-avatar lg hidden" alt="Person photo" />
+        <label class="file-btn sm">📷 Optional Photo<input id="add-person-photo-in" type="file" accept="image/*" hidden /></label>
+      </div>
+      <label>Full Name <input id="add-person-name" type="text" maxlength="80" required placeholder="e.g. Meera Patel" /></label>
+      <label>Phone, @handle, or City (optional) <input id="add-person-info" type="text" maxlength="80" placeholder="+91 98250 12345 or Surat" /></label>
+      <button type="submit" class="primary-btn full">Add &amp; Open Chat</button>
+    </form>
+  </div>
+
+  <!-- Broadcast Modal -->
+  <div id="broadcast-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Broadcast Message">
+    <form id="broadcast-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>Broadcast to Multiple Chats</h2>
+        <button id="broadcast-close" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <div class="post-handle">Select chats or contacts:</div>
+      <div id="broadcast-targets-list" class="stack member-picker"></div>
+      <textarea id="broadcast-text" rows="3" maxlength="2000" required placeholder="Write an announcement, rate list, or notice…"></textarea>
+      <button type="submit" class="primary-btn full">📢 Send Broadcast</button>
+    </form>
+  </div>
+
+  <!-- Poll Modal -->
+  <div id="poll-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Create Poll">
+    <form id="poll-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>Create Chat Poll</h2>
+        <button id="poll-close" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <label>Question <input id="poll-q-in" type="text" maxlength="140" required placeholder="e.g. Best time for group call?" /></label>
+      <label>Option 1 <input id="poll-o1-in" type="text" maxlength="80" required placeholder="Morning 10:00 AM" /></label>
+      <label>Option 2 <input id="poll-o2-in" type="text" maxlength="80" required placeholder="Evening 6:00 PM" /></label>
+      <label>Option 3 (optional) <input id="poll-o3-in" type="text" maxlength="80" placeholder="Weekend" /></label>
+      <button type="submit" class="primary-btn full">📊 Send Poll</button>
+    </form>
+  </div>
+
+  <!-- Share Contact Card Modal -->
+  <div id="share-contact-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Share Contact Card">
+    <form id="share-contact-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>Share Contact Card</h2>
+        <button id="share-contact-close" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <label>Name <input id="sc-name-in" type="text" maxlength="80" required placeholder="e.g. Aarav Mehta" /></label>
+      <label>Phone or @handle <input id="sc-phone-in" type="text" maxlength="80" required placeholder="+91 98765 43210" /></label>
+      <label>Role or City (optional) <input id="sc-role-in" type="text" maxlength="80" placeholder="Distributor • Surat" /></label>
+      <button type="submit" class="primary-btn full">🪪 Send Contact Card</button>
+    </form>
+  </div>
+
+  <!-- Message Info Modal (WhatsApp Sent / Delivered / Read Details) -->
+  <div id="msg-info-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Message Info">
+    <div class="card modal-card stack">
+      <div class="row-between">
+        <h2>Message Info</h2>
+        <button id="msg-info-close" type="button" class="ghost-btn sm">Close</button>
+      </div>
+      <div id="msg-info-body" class="stack"></div>
+    </div>
+  </div>
+
+  <!-- New Private Vault Chat Modal -->
+  <div id="new-private-chat-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="New Private Vault Chat">
+    <form id="new-private-chat-form" class="card modal-card stack">
+      <div class="row-between">
+        <h2>🛡️ New Private Vault Chat</h2>
+        <button id="new-priv-close" type="button" class="ghost-btn sm">Cancel</button>
+      </div>
+      <p class="post-handle">Creates an isolated, PIN-protected chat inside Private Vault — completely hidden from Real Chats.</p>
+      <label>Contact or Vault Title <input id="new-priv-title" type="text" maxlength="80" required placeholder="e.g. Personal Vault / Confidential Partner" /></label>
+      <label>Disappearing Timer
+        <select id="new-priv-timer">
+          <option value="0">Off</option>
+          <option value="1" selected>24 hours</option>
+          <option value="2">7 days</option>
+        </select>
+      </label>
+      <button type="submit" class="primary-btn full" style="background:var(--vault-deep);color:#fff">Create Private Chat</button>
+    </form>
+  </div>
+
+  <div class="app-shell">
+    <!-- Exact 6-Tab Navigation matching Android StudioChrome.kt -->
+    <aside class="nav-rail" aria-label="Main navigation">
+      <div class="brand">
+        <img src="./assets/dharm-icon.jpg" alt="Sangam logo" class="brand-img" />
+        <div>
+          <h1 data-i18n="appName">Sangam</h1>
+          <span class="sub">CL · SG · SK Workspace</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-btn active" data-tab="chats">
+          <span class="nav-btn-inner">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+            <span data-i18n="tabChats">Chats</span>
+          </span>
+          <span id="chats-badge" class="badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="reels">
+          <span class="nav-btn-inner">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 14.5v-9l6 4.5z"/></svg>
+            <span data-i18n="tabReels">Reels</span>
+          </span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="studio">
+          <span class="nav-btn-inner">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5z"/></svg>
+            <span data-i18n="tabStudio">Studio</span>
+          </span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="updates">
+          <span class="nav-btn-inner">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6zm0-9a3 3 0 1 0 3 3 3 3 0 0 0-3-3z"/></svg>
+            <span data-i18n="tabUpdates">Updates</span>
+          </span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="crm">
+          <span class="nav-btn-inner">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            <span data-i18n="tabCrm">CRM</span>
+          </span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="hub">
+          <span class="nav-btn-inner">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            <span data-i18n="tabHub">Hub</span>
+          </span>
+          <span id="alert-badge" class="badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-user-pill" class="auth-user-pill hidden"></div>
+        <div id="sync-status" class="status-pill offline">Sample Preview Mode</div>
+        <button type="button" id="auth-btn" class="primary-btn full sm">Sign in with Google</button>
+        <button type="button" id="signout-btn" class="ghost-btn full sm hidden">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-pane">
+      <header class="mobile-header">
+        <div class="brand-inline">
+          <img src="./assets/dharm-icon.jpg" alt="Sangam" class="brand-img sm" />
+          <strong>Sangam</strong>
+        </div>
+        <div class="row-wrap">
+          <button id="mobile-add-btn" type="button" class="primary-btn sm">+ Add</button>
+          <button id="mobile-party-btn" type="button" class="ghost-btn sm" title="Celebrate">✨</button>
+          <button type="button" id="mobile-auth-btn" class="ghost-btn sm">Sign In</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: CHATS (Default matching Android StudioDestination.CHATS) -->
+      <section id="tab-chats" class="tab-view active">
+        <div class="section-header">
+          <div>
+            <h2>ChatLine Workspace</h2>
+            <div class="post-handle">Real-time DMs, groups, voice/video calls &amp; India +91 quick dialer</div>
+          </div>
+          <div class="row-wrap">
+            <span class="chip-brand">CL · ChatLine</span>
+            <button id="open-live-ai-call-btn" type="button" class="ghost-btn sm">🎙️ AI Call</button>
+            <button id="add-anyone-btn" type="button" class="primary-btn sm">+ Add Anyone</button>
+            <button id="new-group-btn" type="button" class="ghost-btn sm">+ New Group</button>
+            <button id="open-broadcast-btn" type="button" class="ghost-btn sm">📢 Broadcast</button>
+          </div>
+        </div>
+
+        <div class="story-strip" id="story-strip" aria-label="Active stories"></div>
+
+        <div class="space-switcher" role="tablist" aria-label="Chat Space Mode">
+          <button id="space-real-btn" type="button" class="space-tab real active" data-space="real">
+            <span>💬 Real Chats</span>
+            <span id="space-real-count" class="space-count">0</span>
+          </button>
+          <button id="space-private-btn" type="button" class="space-tab private" data-space="private">
+            <span>🛡️ Private Vault</span>
+            <span id="space-private-count" class="space-count">0</span>
+          </button>
+        </div>
+
+        <div id="private-vault-banner" class="vault-banner hidden">
+          <div>
+            <strong>🛡️ Separate Private Vault</strong>
+            <div style="font-size:0.74rem;opacity:0.9">Isolated from Real Chats • PIN protected • Local Saved Notes &amp; Locked Threads</div>
+          </div>
+          <div class="row-wrap">
+            <button id="new-private-chat-btn" type="button" class="primary-btn sm" style="background:#5b21b6;color:#fff">+ Private Chat</button>
+            <button id="new-private-note-btn" type="button" class="primary-btn sm" style="background:var(--vault-deep);color:#fff">+ Saved Notes</button>
+            <button id="vault-relock-btn" type="button" class="ghost-btn sm">Lock Vault</button>
+          </div>
+        </div>
+
+        <div id="real-folder-bar" class="subtab-bar" role="tablist" aria-label="Chat folders">
+          <button type="button" class="subtab-btn active" data-folder="all">All Real</button>
+          <button type="button" class="subtab-btn" data-folder="deals">Deals</button>
+          <button type="button" class="subtab-btn" data-folder="team">Team</button>
+          <button type="button" class="subtab-btn" data-folder="unread">Unread</button>
+          <button type="button" class="subtab-btn" data-folder="archived">Archived (<span id="archived-count">0</span>)</button>
+        </div>
+
+        <div class="chat-layout">
+          <div class="card chat-sidebar stack">
+            <input id="chat-search" type="search" placeholder="Search chats, people, @handles…" />
+            <div id="conversation-list" class="stack"></div>
+          </div>
+          <div id="chat-room-card" class="card chat-room">
+            <div class="row-between">
+              <div class="brand-inline" style="min-width:0">
+                <span id="room-avatar" class="mini-avatar fallback">D</span>
+                <div style="min-width:0">
+                  <strong id="room-title">Select a conversation</strong>
+                  <div id="chat-room-status" class="post-handle">Tap any photo anywhere in Sangam to chat</div>
+                </div>
+              </div>
+              <div class="row-wrap">
+                <button id="chat-pin-btn" type="button" class="ghost-btn sm hidden" title="Pin / Unpin Chat">📌</button>
+                <button id="chat-mute-btn" type="button" class="ghost-btn sm hidden" title="Mute / Unmute Notifications">🔔</button>
+                <button id="chat-archive-btn" type="button" class="ghost-btn sm hidden" title="Archive / Unarchive Chat">📦</button>
+                <button id="chat-unread-btn" type="button" class="ghost-btn sm hidden" title="Mark as Unread">●</button>
+                <button id="chat-export-btn" type="button" class="ghost-btn sm hidden" title="Export Chat Transcript (.txt)">⬇</button>
+                <button id="chat-safety-btn" type="button" class="ghost-btn sm hidden" title="Verify 60-digit Safety Number">🛡️</button>
+                <button id="chat-lock-btn" type="button" class="ghost-btn sm hidden" title="Move to Private Vault / Real Chats">🔒</button>
+                <button id="chat-search-toggle" type="button" class="ghost-btn sm hidden" title="Search in chat">🔍</button>
+                <button id="chat-timer-btn" type="button" class="ghost-btn sm hidden" title="Disappearing messages">⏱ Off</button>
+                <button id="chat-wallpaper-btn" type="button" class="ghost-btn sm hidden" title="Change chat wallpaper">🎨</button>
+                <button id="chat-clear-history-btn" type="button" class="ghost-btn sm hidden" title="Clear chat messages">🗑️</button>
+                <button id="call-invite-btn" type="button" class="ghost-btn sm hidden">📞 Call</button>
+              </div>
+            </div>
+
+            <div id="room-private-banner" class="vault-banner hidden" style="padding:8px 12px">
+              <strong>🛡️ PRIVATE VAULT • End-to-End Protected • Isolated from Real Chats</strong>
+              <span id="room-verified-badge" class="vault-tag hidden">VERIFIED</span>
+            </div>
+
+            <div id="chat-search-bar" class="composer-row hidden">
+              <input id="chat-msg-search-in" type="search" placeholder="Search messages in this chat…" />
+              <button id="chat-search-close" type="button" class="ghost-btn sm">✕</button>
+            </div>
+
+            <div id="chat-pinned-bar" class="pinned-bar hidden">
+              <span id="chat-pinned-text">📌 Pinned message</span>
+              <button id="chat-unpin-btn" type="button" class="ghost-btn sm">Unpin</button>
+            </div>
+
+            <div class="message-list-wrap">
+              <div id="message-list" class="message-list"></div>
+              <button id="chat-scroll-bottom-btn" type="button" class="scroll-bottom-btn hidden" title="Scroll to latest">↓</button>
+            </div>
+
+            <div id="chat-reply-bar" class="reply-bar hidden">
+              <div style="min-width:0">
+                <strong id="chat-reply-sender" style="color:var(--primary);font-size:0.75rem">Replying</strong>
+                <div id="chat-reply-snippet" class="post-handle"></div>
+              </div>
+              <button id="chat-reply-cancel" type="button" class="ghost-btn sm">✕</button>
+            </div>
+
+            <div id="chat-edit-bar" class="reply-bar hidden" style="border-left-color:var(--warning)">
+              <div style="min-width:0">
+                <strong style="color:var(--warning);font-size:0.75rem">✏️ Editing Message</strong>
+                <div id="chat-edit-snippet" class="post-handle"></div>
+              </div>
+              <button id="chat-edit-cancel" type="button" class="ghost-btn sm">✕</button>
+            </div>
+
+            <div id="chat-photo-preview-bar" class="photo-preview-bar hidden">
+              <img id="chat-photo-preview-img" class="mini-avatar" alt="Photo to send" />
+              <div style="flex:1;min-width:0">
+                <strong style="font-size:0.8rem">Photo ready to send</strong>
+                <div class="post-handle">Add a caption below or toggle View-Once</div>
+              </div>
+              <button id="chat-viewonce-toggle" type="button" class="ghost-btn sm" title="View-Once photo">1 View-Once: Off</button>
+              <button id="chat-photo-cancel" type="button" class="ghost-btn sm">✕</button>
+            </div>
+
+            <div id="undo-send-bar" class="undo-bar hidden">
+              <span id="undo-send-text">Sending in 5s…</span>
+              <div class="row-wrap">
+                <button id="undo-cancel-btn" type="button" class="danger-btn sm">Undo</button>
+                <button id="undo-send-now-btn" type="button" class="primary-btn sm">Send Now</button>
+              </div>
+            </div>
+
+            <div id="chat-presets-bar" class="quick-chips-row hidden">
+              <button type="button" class="pill-btn" data-preset="On my way! 👍">On my way! 👍</button>
+              <button type="button" class="pill-btn" data-preset="Received, thank you! 🙏">Received 🙏</button>
+              <button type="button" class="pill-btn" data-preset="Let's call in 10 mins 📞">Call in 10m 📞</button>
+              <button type="button" class="pill-btn" data-preset="Please share the invoice/details 📄">Share invoice 📄</button>
+            </div>
+
+            <div id="chat-attach-drawer" class="attach-drawer hidden">
+              <label class="file-btn sm">📸 Camera Snap<input id="chat-camera-in" type="file" accept="image/*" capture="environment" hidden /></label>
+              <label class="file-btn sm">🖼 Gallery Photo<input id="chat-gallery-in" type="file" accept="image/*" hidden /></label>
+              <button id="chat-poll-btn" type="button" class="ghost-btn sm">📊 Poll</button>
+              <button id="chat-split-btn" type="button" class="ghost-btn sm">💸 Split Bill</button>
+              <button id="chat-location-btn" type="button" class="ghost-btn sm">📍 Location</button>
+              <button id="chat-contact-btn" type="button" class="ghost-btn sm">🪪 Contact</button>
+              <button id="chat-broadcast-btn" type="button" class="ghost-btn sm">📢 Broadcast</button>
+            </div>
+
+            <div id="chat-emoji-bar" class="quick-chips-row hidden">
+              <button type="button" class="pill-btn" data-chat-emoji="👍">👍</button>
+              <button type="button" class="pill-btn" data-chat-emoji="❤️">❤️</button>
+              <button type="button" class="pill-btn" data-chat-emoji="😊">😊</button>
+              <button type="button" class="pill-btn" data-chat-emoji="🔥">🔥</button>
+              <button type="button" class="pill-btn" data-chat-emoji="🙏">🙏</button>
+              <button type="button" class="pill-btn" data-chat-emoji="🎉">🎉</button>
+              <button type="button" class="pill-btn" data-chat-emoji="✅">✅</button>
+            </div>
+
+            <form id="message-form" class="message-form hidden">
+              <button id="chat-attach-toggle" type="button" class="ghost-btn sm" title="Attach photo, poll, split bill, location, contact">+</button>
+              <button id="chat-emoji-toggle" type="button" class="ghost-btn sm" title="Quick emoji">😊</button>
+              <input id="message-input" type="text" maxlength="4000" placeholder="Type a message…" autocomplete="off" />
+              <button id="composer-viewonce-btn" type="button" class="ghost-btn sm viewonce-inline-btn" title="Toggle View-Once for next text or photo">1</button>
+              <button id="chat-clear-btn" type="button" class="ghost-btn sm hidden" title="Clear message">✕</button>
+              <button id="chat-delay-send-btn" type="button" class="ghost-btn sm" title="Send with 5s Undo countdown">↩</button>
+              <label class="file-btn sm" title="Take Photo &amp; Send">📷<input id="chat-quick-camera-in" type="file" accept="image/*" capture="environment" hidden /></label>
+              <button id="chat-voice-btn" type="button" class="ghost-btn sm" title="Record voice note">🎤</button>
+              <button type="submit" class="primary-btn sm send-pulse">Send</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h3>Universal Dialer &amp; Contacts</h3>
+              <span class="post-handle">Tap any contact photo or button to Chat, Call, Copy, or Save</span>
+            </div>
+            <select id="dial-code-sel" style="max-width:118px" aria-label="Country code">
+              <option value="+91">IN +91</option>
+              <option value="+1">US +1</option>
+              <option value="+44">UK +44</option>
+              <option value="+971">UAE +971</option>
+              <option value="+65">SG +65</option>
+              <option value="+61">AU +61</option>
+              <option value="+81">JP +81</option>
+            </select>
+          </div>
+          <div class="photo-pick-row">
+            <img id="in-photo-preview" class="mini-avatar hidden" alt="Contact photo preview" />
+            <label class="file-btn sm">📷 Add Photo<input id="in-photo-in" type="file" accept="image/*" hidden /></label>
+            <input id="in-name" type="text" placeholder="Contact name (e.g. Rajesh Patel)" style="flex:1" />
+            <input id="in-phone" type="tel" placeholder="98765 43210" style="flex:1" />
+          </div>
+          <div class="mini-keypad" aria-label="Dial keypad">
+            <button type="button" class="kp-btn" data-kp="1">1</button>
+            <button type="button" class="kp-btn" data-kp="2">2</button>
+            <button type="button" class="kp-btn" data-kp="3">3</button>
+            <button type="button" class="kp-btn" data-kp="4">4</button>
+            <button type="button" class="kp-btn" data-kp="5">5</button>
+            <button type="button" class="kp-btn" data-kp="6">6</button>
+            <button type="button" class="kp-btn" data-kp="7">7</button>
+            <button type="button" class="kp-btn" data-kp="8">8</button>
+            <button type="button" class="kp-btn" data-kp="9">9</button>
+            <button type="button" class="kp-btn kp-act" data-kp="CLR">CLR</button>
+            <button type="button" class="kp-btn" data-kp="0">0</button>
+            <button type="button" class="kp-btn kp-act" data-kp="DEL">⌫</button>
+          </div>
+          <div class="row-wrap">
+            <button id="in-dial-btn" type="button" class="primary-btn sm">📞 Call Now</button>
+            <button id="in-chat-btn" type="button" class="ghost-btn sm">💬 Chat Now</button>
+            <button id="in-save-btn" type="button" class="ghost-btn sm">Save Contact</button>
+            <button id="in-copy-btn" type="button" class="ghost-btn sm">Copy Number</button>
+            <button id="in-paste-btn" type="button" class="ghost-btn sm">Paste</button>
+          </div>
+          <div id="in-phone-status" class="post-handle"></div>
+          <input id="in-contact-search" type="search" placeholder="Search saved contacts by name or number…" />
+          <div id="saved-india-contacts" class="contact-chips"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REELS & SOCIAL FEED (Snapgram) -->
+      <section id="tab-reels" class="tab-view">
+        <div class="hero-banner">
+          <img src="./assets/reels-showcase.jpg" alt="Sangam Reels showcase" />
+          <div class="hero-overlay">
+            <span class="chip-brand pink">SG · Snapgram Reels</span>
+            <h2>Posts, Reels, Stories &amp; Status</h2>
+            <p>Record from Camera or edit Gallery videos/photos with filters, hooks &amp; live Firestore sync.</p>
+          </div>
+        </div>
+        <div id="reel-creator-root"></div>
+
+        <form id="post-form" class="card stack">
+          <div class="kind-pills" role="radiogroup" aria-label="Post type">
+            <button type="button" class="pill active" data-kind="post">Post</button>
+            <button type="button" class="pill" data-kind="reel">Reel</button>
+            <button type="button" class="pill" data-kind="story">Story</button>
+            <button type="button" class="pill" data-kind="status">Status</button>
+          </div>
+          <textarea id="post-caption" rows="2" maxlength="2000" placeholder="Share a post, reel, story, or status update…"></textarea>
+          <div class="composer-row">
+            <input id="post-media-url" type="url" placeholder="Optional HTTPS photo or MP4 video URL" />
+            <label class="file-btn sm">Add Photo<input id="post-local-photo" type="file" accept="image/*" hidden /></label>
+            <button type="submit" class="primary-btn sm">Publish</button>
+          </div>
+          <div id="local-photo-preview-wrap" class="hidden">
+            <img id="local-photo-preview" class="post-media" alt="Selected preview" />
+          </div>
+        </form>
+
+        <div class="feed-filter-bar" role="tablist" aria-label="Filter feed">
+          <button type="button" class="filter-pill active" data-filter="all">All</button>
+          <button type="button" class="filter-pill" data-filter="post">Posts</button>
+          <button type="button" class="filter-pill" data-filter="reel">Reels</button>
+          <button type="button" class="filter-pill" data-filter="story">Stories</button>
+          <button type="button" class="filter-pill" data-filter="status">Status</button>
+        </div>
+
+        <div id="feed-list" class="feed-list"></div>
+      </section>
+
+      <!-- TAB 3: STUDIO (AI Templates + Photo Filter Editor + GST/UPI + Smart Lens) -->
+      <section id="tab-studio" class="tab-view">
+        <div class="hero-banner compact">
+          <img src="./assets/scanner-hero.jpg" alt="Sangam Studio" />
+          <div class="hero-overlay">
+            <span class="chip-brand">Sangam Studio</span>
+            <h2>Creative Fireblaze · Photo Studio · GST &amp; UPI · AI</h2>
+            <p>Full toolkit parity with Android — zero external setup needed.</p>
+          </div>
+        </div>
+        <div id="pro-ai-roles-root"></div>
+
+        <!-- CREATIVE FIREBLAZE STUDIO -->
+        <div class="card stack fireblaze-card" id="fireblaze-studio-card">
+          <div class="row-between">
+            <div>
+              <span class="chip-brand" style="background:rgba(255,87,34,0.22);color:#ffb300;border-color:#ff5722">🔥 Creative Fireblaze Studio</span>
+              <h3 style="color:#fff8f5;margin-top:4px">Forge Animated Blaze Cards, Quotes &amp; Ember Mode</h3>
+              <div class="post-handle" style="color:#ffd8c7">Design glowing Fireblaze greeting cards, ignite ember particles, and post to Chats or Reels.</div>
+            </div>
+            <div class="row-wrap">
+              <button id="fb-theme-btn" type="button" class="ghost-btn sm">🔥 Use Fireblaze Theme</button>
+              <button id="fb-ignite-btn" type="button" class="primary-btn sm" style="background:#ff5722;color:#1a0500">Ignite Embers 🔥</button>
+            </div>
+          </div>
+          <div class="row-wrap" id="fb-style-pills">
+            <button type="button" class="pill-btn" data-fb-style="volcanic">🌋 Volcanic Blaze</button>
+            <button type="button" class="pill-btn" data-fb-style="solar">☀️ Solar Gold</button>
+            <button type="button" class="pill-btn" data-fb-style="phoenix">🦅 Phoenix Rose</button>
+            <button type="button" class="pill-btn" data-fb-style="inferno">⚡ Electric Ember</button>
+          </div>
+          <canvas id="fb-canvas" class="fireblaze-canvas" width="760" height="280"></canvas>
+          <div class="composer-row">
+            <input id="fb-quote-in" type="text" maxlength="120" value="Unstoppable Fireblaze Energy — Build, Ship &amp; Shine!" placeholder="Write your creative Fireblaze headline…" />
+            <button id="fb-download-btn" type="button" class="ghost-btn sm">⬇ Save Card</button>
+            <button id="fb-send-reels-btn" type="button" class="ghost-btn sm">↗ Post to Reels</button>
+            <button id="fb-send-chat-btn" type="button" class="primary-btn sm" style="background:#ff5722;color:#1a0500">🔥 Send to Chat</button>
+          </div>
+        </div>
+
+        <!-- Sangam AI Orb Prompt & Universal Role Template Studio -->
+        <div class="card stack">
+          <div class="row-between">
+            <div class="brand">
+              <div class="ai-orb"><div class="ai-orb-inner">AI</div></div>
+              <div>
+                <h3>Sangam Super AI (All Work • No Commands Needed)</h3>
+                <div id="ai-role-badge" class="post-handle">Talk Live on Voice Call or write any request in plain words — personalized to your Role &amp; Area</div>
+              </div>
+            </div>
+            <button id="studio-live-ai-call-btn" type="button" class="primary-btn sm">🎙️ Live AI Call</button>
+          </div>
+          <div class="row-wrap" id="ai-quick-chips">
+            <button type="button" class="pill-btn" data-aimode="teacher">🎓 Teacher Notice</button>
+            <button type="button" class="pill-btn" data-aimode="distributor">📦 Distributor Rate</button>
+            <button type="button" class="pill-btn" data-aimode="offer">🛍️ Shop Offer</button>
+            <button type="button" class="pill-btn" data-aimode="farmer">🌾 Farm Update</button>
+            <button type="button" class="pill-btn" data-aimode="proposal">🏢 Owner Proposal</button>
+            <button type="button" class="pill-btn" data-aimode="family">🏠 Family Note</button>
+          </div>
+          <div class="composer-row">
+            <input id="ai-name-in" type="text" placeholder="Ask in plain words (e.g. '18% GST bill for ₹12000 for Patel Traders' or topic)…" />
+            <select id="ai-mode-sel">
+              <option value="auto" selected>Auto Detect (No Command)</option>
+              <option value="proposal">Owner Proposal</option>
+              <option value="teacher">Teacher / Class Notice</option>
+              <option value="distributor">Distributor Rate &amp; Dispatch</option>
+              <option value="offer">Shopkeeper Offer</option>
+              <option value="farmer">Farmer / Mandi Update</option>
+              <option value="gst">GST &amp; Payment Summary</option>
+              <option value="family">Family / Friendly Note</option>
+              <option value="code">Kotlin / Web Snippet</option>
+              <option value="status">Social Status &amp; Hashtags</option>
+            </select>
+            <button id="ai-gen-btn" type="button" class="primary-btn sm">Run Super AI</button>
+          </div>
+          <div id="ai-output" class="gst-box">Ask anything naturally above or tap 🎙️ Live AI Call — personalized to your Role &amp; Area!</div>
+          <div class="row-wrap">
+            <button id="ai-copy-btn" type="button" class="ghost-btn sm">Copy</button>
+            <button id="ai-speak-btn" type="button" class="ghost-btn sm">🔊 Read Aloud</button>
+            <button id="ai-share-btn" type="button" class="ghost-btn sm">Share</button>
+            <button id="ai-to-feed-btn" type="button" class="ghost-btn sm">Send to Reels</button>
+          </div>
+        </div>
+
+        <!-- Local Tone Rewriter & Summary Assistant (100% offline, zero API keys) -->
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h3>Smart Tone Rewriter &amp; Summary Assistant</h3>
+              <div class="post-handle">Instant on-device rewriting, bullets &amp; key-point extraction (no cloud key needed)</div>
+            </div>
+            <span class="chip-brand blue">Offline Studio</span>
+          </div>
+          <textarea id="tone-input" rows="3" placeholder="Paste any message, note, or long update to polish, shorten, or summarize…"></textarea>
+          <div class="row-wrap" id="tone-chips">
+            <button type="button" class="pill-btn" data-tone="formal">👔 Formal</button>
+            <button type="button" class="pill-btn" data-tone="friendly">😊 Friendly</button>
+            <button type="button" class="pill-btn" data-tone="short">✂️ Short</button>
+            <button type="button" class="pill-btn" data-tone="bullets">• Bullets</button>
+            <button type="button" class="pill-btn" data-tone="summary">🧠 Summary</button>
+            <button type="button" class="pill-btn" data-tone="grammar">✅ Clean Caps</button>
+          </div>
+          <div id="tone-output" class="gst-box">Results appear here instantly — ready to copy or read aloud.</div>
+          <div class="row-wrap">
+            <button id="tone-copy-btn" type="button" class="ghost-btn sm">Copy Result</button>
+            <button id="tone-speak-btn" type="button" class="ghost-btn sm">🔊 Read Aloud</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Photo Filter Studio -->
+          <div class="card stack">
+            <div class="row-between">
+              <h3>Photo Filter &amp; Rotate</h3>
+              <label class="file-btn sm">Pick Photo<input id="editor-file" type="file" accept="image/*" hidden /></label>
+            </div>
+            <canvas id="editor-canvas" class="editor-canvas" width="640" height="400"></canvas>
+            <div class="slider-grid">
+              <label>Brightness <input id="flt-brightness" type="range" min="40" max="180" value="100" /></label>
+              <label>Contrast <input id="flt-contrast" type="range" min="40" max="200" value="100" /></label>
+              <label>Saturation <input id="flt-saturate" type="range" min="0" max="220" value="100" /></label>
+              <label>Warmth <input id="flt-sepia" type="range" min="0" max="100" value="0" /></label>
+            </div>
+            <div class="row-wrap">
+              <button id="editor-rotate-btn" type="button" class="ghost-btn sm">Rotate 90°</button>
+              <button id="editor-reset-btn" type="button" class="ghost-btn sm">Reset</button>
+              <button id="editor-send-feed-btn" type="button" class="ghost-btn sm">Send to Reels</button>
+              <button id="editor-download-btn" type="button" class="primary-btn sm">Download PNG</button>
+            </div>
+          </div>
+
+          <div class="stack">
+            <!-- India GST & UPI -->
+            <div class="card stack">
+              <h3>India GST &amp; UPI Quote</h3>
+              <div class="slider-grid">
+                <label>Customer <input id="gst-name" type="text" placeholder="Patel Traders" /></label>
+                <label>UPI ID (VPA) <input id="gst-vpa" type="text" placeholder="shop@upi" /></label>
+                <label>Amount (₹) <input id="gst-amount" type="number" min="0" step="0.01" value="10000" /></label>
+                <label>GST Slab
+                  <select id="gst-slab">
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18" selected>18%</option>
+                    <option value="28">28%</option>
+                  </select>
+                </label>
+              </div>
+              <div id="gst-summary" class="gst-box"></div>
+              <div class="row-wrap">
+                <button id="gst-copy-btn" type="button" class="ghost-btn sm">Copy Quote</button>
+                <button id="upi-copy-btn" type="button" class="ghost-btn sm">Copy UPI</button>
+                <a id="upi-pay-link" class="primary-btn sm" href="#">Open UPI</a>
+              </div>
+            </div>
+
+            <!-- Smart Lens -->
+            <div class="card stack">
+              <h3>Smart Lens QR &amp; +91 Extractor</h3>
+              <textarea id="lens-input" rows="2" placeholder="Paste any upi://pay link or GST bill text with +91 phone numbers…"></textarea>
+              <div class="row-wrap">
+                <button id="lens-parse-btn" type="button" class="primary-btn sm">Analyze</button>
+                <button id="lens-cam-btn" type="button" class="ghost-btn sm">Camera Preview</button>
+              </div>
+              <video id="lens-video" class="post-media hidden" autoplay playsinline muted></video>
+              <div id="lens-output" class="post-handle"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: UPDATES & CALLS -->
+      <section id="tab-updates" class="tab-view">
+        <div class="section-header">
+          <div>
+            <h2>Updates &amp; Call History</h2>
+            <div class="post-handle">Status • Calls • Channels • Starred Messages</div>
+          </div>
+          <span class="chip-brand green">Live Status</span>
+        </div>
+
+        <div class="subtab-bar" role="tablist" aria-label="Updates sections">
+          <button type="button" class="subtab-btn active" data-utab="calls">Calls</button>
+          <button type="button" class="subtab-btn" data-utab="channels">Channels</button>
+          <button type="button" class="subtab-btn" data-utab="starred">Starred</button>
+        </div>
+
+        <div id="utab-calls" class="card stack">
+          <div class="row-between">
+            <div class="row-wrap">
+              <button type="button" class="pill active" data-cfilter="all">All</button>
+              <button type="button" class="pill" data-cfilter="missed">Missed</button>
+              <button type="button" class="pill" data-cfilter="audio">Audio</button>
+              <button type="button" class="pill" data-cfilter="video">Video</button>
+            </div>
+            <button id="export-calls-csv" type="button" class="ghost-btn sm">Export CSV</button>
+          </div>
+          <div id="calls-list" class="stack"></div>
+        </div>
+
+        <div id="utab-channels" class="card stack hidden">
+          <div id="channels-list" class="stack"></div>
+        </div>
+
+        <div id="utab-starred" class="card stack hidden">
+          <div id="starred-list" class="stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: UNIFIED CRM & DISCOVER -->
+      <section id="tab-crm" class="tab-view">
+        <div class="section-header">
+          <div>
+            <h2>Unified CRM &amp; Members</h2>
+            <div class="post-handle">Customer directory, outreach templates &amp; live member discovery</div>
+          </div>
+          <div class="row-wrap">
+            <span class="chip-brand blue">SK · Skygram CRM</span>
+            <button id="add-customer-btn" type="button" class="primary-btn sm">+ Customer</button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <input id="crm-search" type="search" placeholder="Search customers by name, city, or +91…" />
+          <div id="crm-list" class="stack"></div>
+        </div>
+
+        <div class="card stack">
+          <h3>Quick Outreach Templates</h3>
+          <div id="templates-list" class="grid-2"></div>
+        </div>
+
+        <div id="requests-panel" class="card stack hidden">
+          <h3>Pending Friend Requests</h3>
+          <div id="requests-list" class="stack"></div>
+        </div>
+
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h3>Discover Live Members</h3>
+              <div id="web-my-handle-badge" class="post-handle">Sign in to share your live @handle link</div>
+            </div>
+            <button id="web-copy-link-btn" type="button" class="ghost-btn sm hidden">📋 Copy Invite Link</button>
+          </div>
+          <div class="composer-row">
+            <input id="web-connect-input" type="text" placeholder="Connect by @handle, UID, or invite URL…" />
+            <button id="web-connect-btn" type="button" class="primary-btn sm">Connect</button>
+          </div>
+          <input id="people-search" type="search" placeholder="Filter live members by @handle…" />
+          <div id="people-list" class="stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: HUB (KPIs, Tasks, Deals, 7 Themes, 6 Textures, Alerts, Profile, Lock, Backup) -->
+      <section id="tab-hub" class="tab-view">
+        <div class="hero-banner compact">
+          <img src="./assets/dharm-banner.jpg" alt="Sangam Executive Hub" />
+          <div class="hero-overlay">
+            <span class="chip-brand amber">Executive Hub</span>
+            <h2>KPIs, Sprint Board, Deals &amp; Settings</h2>
+            <p>Full parity with Android PulseDevTheme (7 themes, 6 textures &amp; 3 languages).</p>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card stat-box"><strong id="kpi-pipeline">₹0</strong><span class="post-handle">Pipeline Value</span></div>
+          <div class="card stat-box"><strong id="kpi-tasks">0</strong><span class="post-handle">Open Tasks</span></div>
+          <div class="card stat-box"><strong id="stat-posts">0</strong><span class="post-handle">Posts &amp; Reels</span></div>
+          <div class="card stat-box"><strong id="stat-chats">0</strong><span class="post-handle">Active Chats</span></div>
+        </div>
+
+        <div id="welcome-mascot-root"></div>
+
+        <!-- Universal World Hub (All 16+ Global Roles & Area Personalization — mirrors Android WorldHubSection.kt) -->
+        <div id="world-hub-root"></div>
+        <div id="role-maps-root"></div>
+        <div id="enterprise-suite-root"></div>
+        <div id="live-api-hub-root"></div>
+        <div id="spec-suite-root"></div>
+
+        <div class="grid-2">
+          <!-- Sprint Tasks Board -->
+          <div class="card stack">
+            <div class="row-between">
+              <h3>Sprint Tasks</h3>
+              <span class="post-handle">Tap to cycle status</span>
+            </div>
+            <form id="task-form" class="composer-row">
+              <input id="task-title-in" type="text" placeholder="Add sprint task…" required />
+              <button type="submit" class="primary-btn sm">Add</button>
+            </form>
+            <div id="tasks-list" class="stack"></div>
+          </div>
+
+          <!-- Business Deals Board -->
+          <div class="card stack">
+            <div class="row-between">
+              <h3>Business Deals</h3>
+              <span class="post-handle">Tap to advance stage</span>
+            </div>
+            <form id="deal-form" class="composer-row">
+              <input id="deal-title-in" type="text" placeholder="Deal title…" required />
+              <input id="deal-amt-in" type="number" min="0" placeholder="₹" style="max-width:110px" required />
+              <button type="submit" class="primary-btn sm">Add</button>
+            </form>
+            <div id="deals-list" class="stack"></div>
+          </div>
+        </div>
+
+        <!-- Exact 8 Themes & 6 Textures from Android Color.kt -->
+        <div class="card stack">
+          <div class="row-between">
+            <h3>8 Android Themes &amp; 6 Textures</h3>
+            <div class="row-wrap">
+              <button id="hub-fireblaze-btn" type="button" class="ghost-btn sm">🔥 Fireblaze</button>
+              <button id="party-burst-btn" type="button" class="ghost-btn sm">✨ Party Burst</button>
+            </div>
+          </div>
+          <div id="theme-grid" class="theme-grid"></div>
+          <div class="slider-grid">
+            <label>Wallpaper Texture
+              <select id="texture-select">
+                <option value="fine-grain">Micro-Grain</option>
+                <option value="dot-matrix">Neon Matrix</option>
+                <option value="circuit-grid">Cyber Grid</option>
+                <option value="glass-aurora">Aurora Mesh</option>
+                <option value="neural-waves">Sonic Waves</option>
+                <option value="solid-minimal">Pure Matte</option>
+              </select>
+            </label>
+            <label>Language
+              <select id="lang-select">
+                <option value="en">English</option>
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- SANGAM ADMIN CONTROL CENTER (exact mirror of Android StoriesAndSettings.kt) -->
+        <div id="admin-card" class="card stack admin-card">
+          <div class="row-between">
+            <div class="brand">
+              <div class="admin-icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+              </div>
+              <div>
+                <h3 class="display-font">SANGAM ADMIN CONTROL CENTER</h3>
+                <div id="admin-status-label" class="post-handle admin-locked">STATUS: LOCKED</div>
+              </div>
+            </div>
+            <button id="admin-lock-btn" type="button" class="danger-btn sm hidden">Lock</button>
+          </div>
+
+          <div id="admin-locked-view" class="stack">
+            <div class="post-handle">Enter your Admin PIN to manage channels, team members, or security settings.</div>
+            <div class="composer-row">
+              <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="Admin PIN" />
+              <button id="admin-unlock-btn" type="button" class="primary-btn sm">Unlock</button>
+            </div>
+            <div id="admin-pin-error" class="post-handle hidden" style="color:var(--danger)">Incorrect PIN</div>
+          </div>
+
+          <div id="admin-unlocked-view" class="stack hidden">
+            <div class="grid-2">
+              <form id="admin-channel-form" class="stack">
+                <strong style="color:var(--secondary)">Create Tech Channel</strong>
+                <input id="admin-ch-name" type="text" placeholder="#channel-name" required />
+                <input id="admin-ch-topic" type="text" placeholder="Topic" />
+                <div class="photo-pick-row">
+                  <img id="admin-ch-photo-preview" class="mini-avatar hidden" alt="Channel photo preview" />
+                  <label class="file-btn sm">📷 Channel Photo<input id="admin-ch-photo-in" type="file" accept="image/*" hidden /></label>
+                </div>
+                <button type="submit" class="primary-btn sm">Create Channel</button>
+              </form>
+              <form id="admin-member-form" class="stack">
+                <strong style="color:var(--secondary)">Add Team Member</strong>
+                <input id="admin-mem-name" type="text" placeholder="Full Name" required />
+                <select id="admin-mem-role">
+                  <option value="Lead Engineer">Lead Engineer</option>
+                  <option value="UI Designer">UI Designer</option>
+                  <option value="Sales Manager">Sales Manager</option>
+                  <option value="Operations">Operations</option>
+                </select>
+                <button type="submit" class="ghost-btn sm">Add Member</button>
+              </form>
+            </div>
+            <form id="admin-newpin-form" class="composer-row">
+              <input id="admin-newpin-input" type="password" inputmode="numeric" maxlength="12" placeholder="New Admin PIN (4+ chars)" required />
+              <button type="submit" class="ghost-btn sm">Update PIN</button>
+            </form>
+            <div id="admin-audit-log" class="gst-box">Admin session active — changes saved locally &amp; included in JSON backup.</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <form id="profile-form" class="card stack">
+            <h3>Connected Profile</h3>
+            <div class="photo-pick-row">
+              <img id="prof-photo-preview" class="mini-avatar lg hidden" alt="Profile photo preview" />
+              <label class="file-btn sm">📷 Add / Change Photo<input id="prof-photo-in" type="file" accept="image/*" hidden /></label>
+            </div>
+            <label>Display Name <input id="prof-name" type="text" maxlength="80" /></label>
+            <label>Handle <input id="prof-handle" type="text" maxlength="40" /></label>
+            <label>Bio <textarea id="prof-bio" rows="2" maxlength="300"></textarea></label>
+            <label>Live Status <input id="prof-status" type="text" maxlength="120" /></label>
+            <button type="submit" class="primary-btn sm">Save Profile Live</button>
+          </form>
+
+          <div class="stack">
+            <div class="card stack">
+              <h3>Live Alerts</h3>
+              <div id="alerts-list" class="stack"></div>
+            </div>
+            <div class="card stack">
+              <h3>App Lock PIN &amp; Backup</h3>
+              <div class="composer-row">
+                <input id="pin-set-input" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN" />
+                <button id="pin-set-btn" type="button" class="primary-btn sm">Enable</button>
+                <button id="pin-clear-btn" type="button" class="ghost-btn sm">Clear</button>
+              </div>
+              <div class="row-wrap">
+                <button id="backup-export-btn" type="button" class="ghost-btn sm">Export JSON</button>
+                <label class="file-btn sm">Import JSON<input id="backup-import-file" type="file" accept="application/json" hidden /></label>
+                <a href="./privacy-policy.html" class="ghost-btn sm" target="_blank" rel="noopener">Privacy Policy</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECURITY & PRIVACY CENTER (WhatsApp-grade controls) -->
+        <div class="card stack" id="security-center-card">
+          <div class="row-between">
+            <div>
+              <h3>Security &amp; Privacy Center</h3>
+              <div class="post-handle">Two-Step Verification, Auto-Lock, Link Safety Shield, Privacy Audiences &amp; Linked Devices</div>
+            </div>
+            <span id="sec-score-badge" class="chip-brand">Protection: 0%</span>
+          </div>
+
+          <div class="security-score-wrap">
+            <div class="security-shield-badge shield-pulse">🛡️</div>
+            <div style="flex:1;min-width:0">
+              <div class="row-between">
+                <strong id="sec-score-label">Security Score: 0 / 100</strong>
+                <span id="sec-score-tier" class="post-handle">Standard</span>
+              </div>
+              <div class="score-track"><div id="sec-score-fill" class="score-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div id="seven-level-security-root"></div>
+
+          <div class="grid-2">
+            <div class="stack">
+              <strong style="color:var(--secondary);font-size:0.88rem">Two-Step Verification (6-Digit PIN)</strong>
+              <label class="sec-toggle-row">
+                <div><strong>Enable 2-Step Verification</strong><span>Extra 6-digit PIN challenge when unlocking Sangam</span></div>
+                <input id="sec-2sv-toggle" type="checkbox" class="switch-input" />
+              </label>
+              <div class="composer-row">
+                <input id="sec-2sv-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit 2-Step PIN" />
+                <input id="sec-2sv-email" type="email" placeholder="Recovery email (optional)" />
+                <button id="sec-2sv-save-btn" type="button" class="primary-btn sm">Save 2-Step</button>
+              </div>
+              <label>Auto-Lock Timeout
+                <select id="sec-autolock">
+                  <option value="0">Immediately</option>
+                  <option value="60">After 1 minute</option>
+                  <option value="300" selected>After 5 minutes</option>
+                  <option value="1800">After 30 minutes</option>
+                </select>
+              </label>
+              <label>Default Disappearing Messages
+                <select id="sec-disappear-default">
+                  <option value="Off">Off</option>
+                  <option value="24h">24 hours</option>
+                  <option value="7d">7 days</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="stack">
+              <strong style="color:var(--secondary);font-size:0.88rem">Advanced Protection Toggles</strong>
+              <label class="sec-toggle-row">
+                <div><strong>Security Code Notifications</strong><span>Alert when a contact's E2E safety number changes</span></div>
+                <input id="sec-notif-toggle" type="checkbox" class="switch-input" checked />
+              </label>
+              <label class="sec-toggle-row">
+                <div><strong>Silence Unknown Callers</strong><span>Mute calls from unsaved numbers automatically</span></div>
+                <input id="sec-silence-toggle" type="checkbox" class="switch-input" />
+              </label>
+              <label class="sec-toggle-row">
+                <div><strong>Protect IP Address in Calls</strong><span>Relay calls to reduce peer IP exposure</span></div>
+                <input id="sec-protectip-toggle" type="checkbox" class="switch-input" checked />
+              </label>
+              <label class="sec-toggle-row">
+                <div><strong>Disable Link Previews</strong><span>Prevent preview fetches from revealing your IP</span></div>
+                <input id="sec-nopreview-toggle" type="checkbox" class="switch-input" />
+              </label>
+              <label class="sec-toggle-row">
+                <div><strong>Link Safety Shield</strong><span>Block unsafe schemes &amp; flag suspicious HTTP/IP links</span></div>
+                <input id="sec-linkshield-toggle" type="checkbox" class="switch-input" checked />
+              </label>
+            </div>
+          </div>
+
+          <div class="stack">
+            <strong style="color:var(--secondary);font-size:0.88rem">Privacy Audience Controls</strong>
+            <div class="slider-grid">
+              <label>Last Seen &amp; Online
+                <select id="priv-lastseen">
+                  <option value="everyone">Everyone</option>
+                  <option value="contacts" selected>My Contacts</option>
+                  <option value="nobody">Nobody</option>
+                </select>
+              </label>
+              <label>Profile Photo
+                <select id="priv-photo">
+                  <option value="everyone">Everyone</option>
+                  <option value="contacts" selected>My Contacts</option>
+                  <option value="nobody">Nobody</option>
+                </select>
+              </label>
+              <label>About Info
+                <select id="priv-about">
+                  <option value="everyone">Everyone</option>
+                  <option value="contacts" selected>My Contacts</option>
+                  <option value="nobody">Nobody</option>
+                </select>
+              </label>
+              <label>Status Updates
+                <select id="priv-status">
+                  <option value="everyone">Everyone</option>
+                  <option value="contacts" selected>My Contacts</option>
+                  <option value="nobody">Nobody</option>
+                </select>
+              </label>
+              <label>Who Can Add to Groups
+                <select id="priv-groups">
+                  <option value="everyone">Everyone</option>
+                  <option value="contacts" selected>My Contacts</option>
+                  <option value="nobody">Nobody</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="row-between">
+              <strong style="color:var(--secondary);font-size:0.88rem">Linked Devices</strong>
+              <button id="sec-logout-others-btn" type="button" class="danger-btn sm">Log Out Others</button>
+            </div>
+            <div id="sec-sessions-list" class="stack"></div>
+          </div>
+        </div>
+
+        <!-- BROWSER PERMISSIONS CENTER -->
+        <div class="card stack" id="permissions-center-card">
+          <div class="row-between">
+            <div>
+              <h3>Permissions Center</h3>
+              <div class="post-handle">Check &amp; request Camera, Microphone, Notifications &amp; Clipboard permissions cleanly</div>
+            </div>
+            <button id="perm-refresh-btn" type="button" class="ghost-btn sm">Refresh</button>
+          </div>
+          <div id="permissions-list" class="stack"></div>
+        </div>
+
+        <!-- About Sangam & Quick Guide -->
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h3>About Sangam • Quick Guide</h3>
+              <div class="post-handle">Simple all-in-one communication &amp; work hub for Android and Web</div>
+            </div>
+            <span class="chip-brand">v2.0</span>
+          </div>
+          <div class="grid-2">
+            <div class="world-tmpl-card">
+              <strong>📷 Tap Any Photo to Chat</strong>
+              <p>Tap a person's photo in Reels, Comments, CRM Customers, People Directory, or Dialer to open a direct 1-on-1 chat immediately.</p>
+            </div>
+            <div class="world-tmpl-card">
+              <strong>💬 Inside Chat Tools</strong>
+              <p>Snap &amp; send live Camera photos (with View-Once), Voice Notes, Live Polls, Location Pins, Contact Cards, Reactions, Starred, Pin, Forward &amp; Broadcast.</p>
+            </div>
+            <div class="world-tmpl-card">
+              <strong>➕ Add Anyone Easily</strong>
+              <p>Tap "+ Add Anyone" in Chats or "+ Customer" in CRM with just a Name (phone, @handle, city &amp; photo optional) and jump right into conversation.</p>
+            </div>
+            <div class="world-tmpl-card">
+              <strong>☁️ Live Cloud &amp; Offline Mode</strong>
+              <p>Works offline on every browser &amp; Android right out of the box, or Sign in with Google to sync posts, comments, friends &amp; chats live in real time.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="./tools.js"></script>
+  <script type="module" src="./world-hub.js"></script>
+  <script type="module" src="./pro-upgrades.js"></script>
+  <script type="module" src="./spec-upgrades.js"></script>
+  <script type="module" src="./enterprise-suite.js"></script>
+  <script type="module" src="./live-api-hub.js"></script>
+  <script type="module" src="./otp-gate.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

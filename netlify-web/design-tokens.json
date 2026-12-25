@@ -1,0 +1,37 @@
+{
+  "name": "Sangam Unified Design System",
+  "version": "2.1.0",
+  "brand": "Sangam",
+  "subBrands": ["ChatLine (CL)", "Snapgram (SG)", "Skygram (SK)"],
+  "adminCenterTitle": "SANGAM ADMIN CONTROL CENTER",
+  "defaultTheme": "serene-ivory",
+  "fonts": {
+    "display": "Space Grotesk",
+    "body": "Plus Jakarta Sans",
+    "mono": "JetBrains Mono"
+  },
+  "radiiDp": {
+    "xs": 10,
+    "sm": 14,
+    "md": 18,
+    "lg": 24,
+    "xl": 30
+  },
+  "navigation": [
+    { "id": "chats", "label": "Chats", "accent": "#00F5A0" },
+    { "id": "reels", "label": "Reels", "accent": "#E1306C" },
+    { "id": "studio", "label": "Studio", "accent": "#38BDF8" },
+    { "id": "updates", "label": "Updates", "accent": "#25D366" },
+    { "id": "crm", "label": "CRM", "accent": "#229ED9" },
+    { "id": "hub", "label": "Hub", "accent": "#FBBF24" }
+  ],
+  "themes": {
+    "deep-dark": { "label": "Pure Black", "bg": "#000000", "surface": "#0D0D0D", "elevated": "#161616", "border": "#262626", "primary": "#00F5A0", "secondary": "#38BDF8", "tertiary": "#E1306C", "warning": "#FBBF24", "danger": "#FF5C8A", "text": "#FFFFFF", "muted": "#9CA3AF" },
+    "obsidian-cyber": { "label": "Tokyo OLED", "bg": "#000000", "surface": "#07090F", "elevated": "#0F1422", "border": "#253252", "primary": "#00FFE0", "secondary": "#FF2E93", "tertiary": "#FFE600", "warning": "#FFE600", "danger": "#FF2E93", "text": "#FFFFFF", "muted": "#7D8EAE" },
+    "royal-velvet": { "label": "Velvet Gold", "bg": "#0A0612", "surface": "#120B20", "elevated": "#1C1232", "border": "#39285E", "primary": "#F5B731", "secondary": "#E879F9", "tertiary": "#34D399", "warning": "#F5B731", "danger": "#FB7185", "text": "#FAF5FF", "muted": "#9F8CC2" },
+    "aurora-ember": { "label": "Solar Flare", "bg": "#0E0708", "surface": "#180D10", "elevated": "#241418", "border": "#472931", "primary": "#FF6B4A", "secondary": "#FFBE0B", "tertiary": "#38BDF8", "warning": "#FFBE0B", "danger": "#FF4D6D", "text": "#FFF7F5", "muted": "#B38881" },
+    "emerald-matrix": { "label": "Emerald Matrix", "bg": "#030A06", "surface": "#07140D", "elevated": "#0D2116", "border": "#1F4731", "primary": "#22FF88", "secondary": "#84CC16", "tertiary": "#2DD4BF", "warning": "#FACC15", "danger": "#FB7185", "text": "#F0FDF4", "muted": "#6EE7B7" },
+    "cosmic-neon": { "label": "Cosmic Ocean", "bg": "#060818", "surface": "#0C102B", "elevated": "#151C44", "border": "#2E3B7D", "primary": "#818CF8", "secondary": "#38BDF8", "tertiary": "#F472B6", "warning": "#FBBF24", "danger": "#F472B6", "text": "#F8FAFC", "muted": "#94A3B8" },
+    "light-day": { "label": "Frost Editorial", "bg": "#F3F7FC", "surface": "#FFFFFF", "elevated": "#EAF0F8", "border": "#CBD8EB", "primary": "#059669", "secondary": "#2563EB", "tertiary": "#7C3AED", "warning": "#D97706", "danger": "#E11D48", "text": "#0F172A", "muted": "#64748B" }
+  }
+}
